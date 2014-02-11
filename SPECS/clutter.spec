@@ -2,7 +2,7 @@
 
 Name:          clutter
 Version:       1.14.4
-Release:       3%{?dist}
+Release:       9%{?dist}
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 Group:         Development/Libraries
@@ -13,6 +13,17 @@ Source0:       http://download.gnome.org/sources/clutter/1.14/clutter-%{version}
 Patch0:        0001-cally-Use-a-weak-pointer-to-hold-the-key-focus-in-Ca.patch
 # https://bugzilla.gnome.org/show_bug.cgi?id=701974
 Patch1:        0001-x11-trap-errors-when-calling-XIQueryDevice.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1039137
+Patch2:        0001-clutter-text-prevent-reset-of-user-set-font-descript.patch
+# https://bugzilla.gnome.org/show_bug.cgi?id=703969
+Patch3:       xi2-device-manager-cleanups.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=719367
+Patch4:        Bind-constraints-Don-t-force-redraws-on-source-relay.patch
+# https://bugzilla.gnome.org/show_bug.cgi?id=719368
+Patch5:        Don-t-queue-redraws-when-reallocating-actor-that-hav.patch
+# https://bugzilla.gnome.org/show_bug.cgi?id=719901
+Patch6:        ClutterStageCogl-Ignore-a-clip-the-size-of-the-stage.patch
 
 BuildRequires: glib2-devel mesa-libGL-devel pkgconfig pango-devel
 BuildRequires: cairo-gobject-devel gdk-pixbuf2-devel atk-devel
@@ -72,6 +83,11 @@ This package contains documentation for clutter.
 %setup -q
 %patch0 -p1 -b .cally_crash
 %patch1 -p1 -b .xi2-crash
+%patch2 -p1 -b .font-switch
+%patch3 -p1 -b .xi2-device-manager-cleanups
+%patch4 -p1 -b .bind-contraints
+%patch5 -p1 -b .unmoved-actors
+%patch6 -p1 -b .stage-sized-clip
 
 %build
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
@@ -116,6 +132,25 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %{_datadir}/gtk-doc/html/cally
 
 %changelog
+* Tue Feb 11 2014 Owen Taylor <otaylor@redhat.com> - 1.14.4-9
+- Add upstream patches fixing problems that resulted in the entire
+  screen being redrawn too often with gnome shell.
+  Resolves: rhbz#1034941
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.14.4-8
+- Mass rebuild 2014-01-24
+
+* Sat Jan 11 2014 Florian Müllner <fmuellner@redhat.com> - 1.14.4-7
+- Backport device manager cleanups for pointer emulation for touch events
+  in mutter
+  Resolves: rhbz#1051029
+
+* Mon Jan  6 2014 Rui Matos <rmatos@redhat.com> - 1.14.4-5
+- Resolves: rhbz#1039137 - gnome-shell text labels switch font temporarily until they redraw again
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.14.4-4
+- Mass rebuild 2013-12-27
+
 * Sun Jun 23 2013 Matthias Clasen <mclasen@redhat.com> - 1.14.4-3
 - Backport another upstream patch for gnome-shell crashes (#954054)
 
