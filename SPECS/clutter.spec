@@ -2,7 +2,7 @@
 
 Name:          clutter
 Version:       1.14.4
-Release:       9%{?dist}
+Release:       12%{?dist}
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 Group:         Development/Libraries
@@ -24,10 +24,16 @@ Patch4:        Bind-constraints-Don-t-force-redraws-on-source-relay.patch
 Patch5:        Don-t-queue-redraws-when-reallocating-actor-that-hav.patch
 # https://bugzilla.gnome.org/show_bug.cgi?id=719901
 Patch6:        ClutterStageCogl-Ignore-a-clip-the-size-of-the-stage.patch
+# https://bugzilla.gnome.org/show_bug.cgi?id=732706
+Patch7:        Allow-setting-up-quad-buffer-stereo-output.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=975171
+Patch8:        0001-clutter-offscreen-effect-Allocate-the-cogl-texture-d.patch
+
+%define cogl_version 1.14.0-6
 
 BuildRequires: glib2-devel mesa-libGL-devel pkgconfig pango-devel
 BuildRequires: cairo-gobject-devel gdk-pixbuf2-devel atk-devel
-BuildRequires: cogl-devel >= 1.14.0
+BuildRequires: cogl-devel >= %{cogl_version}
 BuildRequires: gobject-introspection-devel >= 0.9.6
 BuildRequires: gtk3-devel
 BuildRequires: json-glib-devel >= 0.12.0
@@ -35,6 +41,7 @@ BuildRequires: libXcomposite-devel
 BuildRequires: libXdamage-devel
 BuildRequires: libXi-devel
 Requires:      gobject-introspection
+Requires:      cogl >= %{cogl_version}
 
 # F18
 Obsoletes:     clutter-gtk010 < 0.11.4-9
@@ -88,9 +95,11 @@ This package contains documentation for clutter.
 %patch4 -p1 -b .bind-contraints
 %patch5 -p1 -b .unmoved-actors
 %patch6 -p1 -b .stage-sized-clip
+%patch7 -p1 -b .quadbuffer-stereo
+%patch8 -p1 -b .allocate-offscreen-effect-texture
 
 %build
-(if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
+(autoreconf;
  %configure $CONFIGFLAGS \
 	--enable-xinput
  # clutter git ships with some magic to put the git log in shipped tarballs
@@ -132,6 +141,17 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %{_datadir}/gtk-doc/html/cally
 
 %changelog
+* Mon Nov 03 2014 Florian Müllner <fmuellner@redhat.com> 1.14.4-12
+- Include upstream patch to prevent a crash when hitting hardware limits
+  Resolves: rhbz#1115162
+
+* Tue Sep 30 2014 Owen Taylor <otaylor@redhat.com> 1.14.4-11
+- Fix a typo in the Requires
+
+* Thu Jul 17 2014 Owen Taylor <otaylor@redhat.com> 1.14.4-10
+- Add patch for quadbuffer stereo suppport
+  Resolves: rhbz#1108891
+
 * Tue Feb 11 2014 Owen Taylor <otaylor@redhat.com> - 1.14.4-9
 - Add upstream patches fixing problems that resulted in the entire
   screen being redrawn too often with gnome shell.
