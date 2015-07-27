@@ -2,7 +2,7 @@
 
 Name:          clutter
 Version:       1.14.4
-Release:       12%{?dist}
+Release:       12%{?dist}.1
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 Group:         Development/Libraries
@@ -28,6 +28,9 @@ Patch6:        ClutterStageCogl-Ignore-a-clip-the-size-of-the-stage.patch
 Patch7:        Allow-setting-up-quad-buffer-stereo-output.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=975171
 Patch8:        0001-clutter-offscreen-effect-Allocate-the-cogl-texture-d.patch
+
+# CVE-2015-3213 - https://bugzilla.redhat.com/show_bug.cgi?id=1227103
+Patch9:        0001-gesture-action-fix-memory-corruption.patch
 
 %define cogl_version 1.14.0-6
 
@@ -97,6 +100,7 @@ This package contains documentation for clutter.
 %patch6 -p1 -b .stage-sized-clip
 %patch7 -p1 -b .quadbuffer-stereo
 %patch8 -p1 -b .allocate-offscreen-effect-texture
+%patch9 -p1 -b .CVE-2015-3213
 
 %build
 (autoreconf;
@@ -141,6 +145,10 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %{_datadir}/gtk-doc/html/cally
 
 %changelog
+* Tue Jun 02 2015 Ray Strode <rstrode@redhat.com> 1.14.4-12.1
+- Fix crash when doing gestures at unlock screen
+  Resolves: rhbz#1227103
+
 * Mon Nov 03 2014 Florian Müllner <fmuellner@redhat.com> 1.14.4-12
 - Include upstream patch to prevent a crash when hitting hardware limits
   Resolves: rhbz#1115162
