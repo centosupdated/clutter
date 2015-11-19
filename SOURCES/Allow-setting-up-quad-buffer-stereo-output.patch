@@ -1,4 +1,4 @@
-From 55f30d3240ad636519e1fcc5a579b7d5cba0ed5f Mon Sep 17 00:00:00 2001
+From d1ee5c340237cb64b18cc4fdef91bc472eb415ef Mon Sep 17 00:00:00 2001
 From: "Owen W. Taylor" <otaylor@fishsoup.net>
 Date: Thu, 8 May 2014 18:52:09 -0400
 Subject: [PATCH] Allow setting up quad-buffer stereo output
@@ -16,15 +16,15 @@ somethign specific to GLX.
 
 https://bugzilla.gnome.org/show_bug.cgi?id=732706
 ---
- clutter/x11/clutter-backend-x11.c | 170 +++++++++++++++++++++++++++++---------
+ clutter/x11/clutter-backend-x11.c | 168 +++++++++++++++++++++++++++++---------
  clutter/x11/clutter-x11.h         |   3 +
- 2 files changed, 133 insertions(+), 40 deletions(-)
+ 2 files changed, 131 insertions(+), 40 deletions(-)
 
 diff --git a/clutter/x11/clutter-backend-x11.c b/clutter/x11/clutter-backend-x11.c
-index b7cfcc4..bba21e7 100644
+index c9478c4..14eda35 100644
 --- a/clutter/x11/clutter-backend-x11.c
 +++ b/clutter/x11/clutter-backend-x11.c
-@@ -96,6 +96,7 @@ static const gchar *atom_names[] = {
+@@ -93,6 +93,7 @@ static const gchar *atom_names[] = {
  static gboolean _no_xevent_retrieval = FALSE;
  static gboolean clutter_enable_xinput = TRUE;
  static gboolean clutter_enable_argb = FALSE;
@@ -32,7 +32,7 @@ index b7cfcc4..bba21e7 100644
  static Display  *_foreign_dpy = NULL;
  
  /* options */
-@@ -706,6 +707,59 @@ clutter_backend_x11_get_renderer (ClutterBackend  *backend,
+@@ -688,6 +689,59 @@ clutter_backend_x11_get_renderer (ClutterBackend  *backend,
    return renderer;
  }
  
@@ -92,7 +92,7 @@ index b7cfcc4..bba21e7 100644
  static CoglDisplay *
  clutter_backend_x11_get_display (ClutterBackend  *backend,
                                   CoglRenderer    *renderer,
-@@ -713,56 +767,38 @@ clutter_backend_x11_get_display (ClutterBackend  *backend,
+@@ -695,56 +749,38 @@ clutter_backend_x11_get_display (ClutterBackend  *backend,
                                   GError         **error)
  {
    CoglOnscreenTemplate *onscreen_template;
@@ -171,7 +171,7 @@ index b7cfcc4..bba21e7 100644
    cogl_object_unref (onscreen_template);
  
    return display;
-@@ -1309,6 +1345,60 @@ clutter_x11_get_use_argb_visual (void)
+@@ -1303,6 +1339,58 @@ clutter_x11_get_use_argb_visual (void)
    return clutter_enable_argb;
  }
  
@@ -195,7 +195,6 @@ index b7cfcc4..bba21e7 100644
 + * appear in 3D, it simply enables individual ClutterActors to paint
 + * different images for the left and and right eye.
 + *
-+ * Since: 1.20
 + */
 +void
 +clutter_x11_set_use_stereo_stage (gboolean use_stereo)
@@ -221,7 +220,6 @@ index b7cfcc4..bba21e7 100644
 + *
 + * Return value: %TRUE if stereo stages are used if possible
 + *
-+ * Since: 1.20
 + */
 +gboolean
 +clutter_x11_get_use_stereo_stage (void)
@@ -233,19 +231,19 @@ index b7cfcc4..bba21e7 100644
  _clutter_backend_x11_get_visual_info (ClutterBackendX11 *backend_x11)
  {
 diff --git a/clutter/x11/clutter-x11.h b/clutter/x11/clutter-x11.h
-index 6913280..efcd37e 100644
+index b0ab8a1..4fb2b35 100644
 --- a/clutter/x11/clutter-x11.h
 +++ b/clutter/x11/clutter-x11.h
-@@ -137,6 +137,9 @@ gboolean clutter_x11_has_composite_extension (void);
- void     clutter_x11_set_use_argb_visual (gboolean use_argb);
+@@ -156,6 +156,9 @@ void     clutter_x11_set_use_argb_visual (gboolean use_argb);
+ CLUTTER_AVAILABLE_IN_ALL
  gboolean clutter_x11_get_use_argb_visual (void);
  
 +void     clutter_x11_set_use_stereo_stage (gboolean use_stereo);
 +gboolean clutter_x11_get_use_stereo_stage (void);
 +
+ CLUTTER_AVAILABLE_IN_ALL
  Time clutter_x11_get_current_event_time (void);
  
- gint clutter_x11_event_get_key_group (const ClutterEvent *event);
 -- 
-1.9.3
+2.1.0
 
