@@ -6,43 +6,53 @@
 
 %global with_tests 1
 
+%global glib2_version 2.44.0
+%global cogl_version 1.21.2
+%global json_glib_version 0.12.0
+%global cairo_version 1.14.0
+%global libinput_version 0.19.0
+
 Name:          clutter
-Version:       1.20.0
-Release:       10%{?dist}
+Version:       1.26.0
+Release:       1%{?dist}
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 Group:         Development/Libraries
 License:       LGPLv2+
 URL:           http://www.clutter-project.org/
-Source0:       http://download.gnome.org/sources/clutter/1.20/clutter-%{version}.tar.xz
-# https://bugzilla.gnome.org/show_bug.cgi?id=732706
-Patch7:        Allow-setting-up-quad-buffer-stereo-output.patch
+Source0:       https://download.gnome.org/sources/%{name}/1.26/%{name}-%{version}.tar.xz
 
-Patch8:        add-driver-selection-api.patch
-Patch9:        video-memory-purge.patch
-
-Patch10:       Enable-threaded-swap-wait.patch
-
-BuildRequires: glib2-devel mesa-libGL-devel pkgconfig pango-devel
-BuildRequires: cairo-gobject-devel gdk-pixbuf2-devel atk-devel
-BuildRequires: cogl-devel >= 1.18.2-12
-BuildRequires: gobject-introspection-devel >= 0.9.6
-BuildRequires: gtk3-devel
-BuildRequires: json-glib-devel >= 0.12.0
-BuildRequires: libXcomposite-devel
-BuildRequires: libXdamage-devel
-BuildRequires: libXi-devel >= 1.7.4
-BuildRequires: gettext-devel
+BuildRequires: gettext
+BuildRequires: pkgconfig(atk)
+BuildRequires: pkgconfig(cairo-gobject) >= %{cairo_version}
+BuildRequires: pkgconfig(cogl-1.0) >= %{cogl_version}
+BuildRequires: pkgconfig(gdk-pixbuf-2.0)
+BuildRequires: pkgconfig(gio-2.0) >= %{glib2_version}
+BuildRequires: pkgconfig(gobject-introspection-1.0) >= 1.39.0
+BuildRequires: pkgconfig(gdk-3.0)
+BuildRequires: pkgconfig(json-glib-1.0) >= %{json_glib_version}
+BuildRequires: pkgconfig(pangocairo)
+BuildRequires: pkgconfig(xcomposite)
+BuildRequires: pkgconfig(xdamage)
+BuildRequires: pkgconfig(xi)
+BuildRequires: mesa-libGL-devel
 %if 0%{?with_wayland}
-BuildRequires: libgudev1-devel
-BuildRequires: libwayland-client-devel
-BuildRequires: libwayland-cursor-devel
-BuildRequires: libwayland-server-devel
-BuildRequires: libxkbcommon-devel
-BuildRequires: libinput-devel
+BuildRequires: pkgconfig(gudev-1.0)
+BuildRequires: pkgconfig(libinput) >= %{libinput_version}
+BuildRequires: pkgconfig(wayland-client)
+BuildRequires: pkgconfig(wayland-cursor)
+BuildRequires: pkgconfig(wayland-server)
+BuildRequires: pkgconfig(xkbcommon)
 %endif
 
+Requires:      cairo%{?_isa} >= %{cairo_version}
+Requires:      cogl%{?_isa} >= %{cogl_version}
+Requires:      glib2%{?_isa} >= %{glib2_version}
 Requires:      gobject-introspection
+Requires:      json-glib%{?_isa} >= %{json_glib_version}
+%if 0%{?with_wayland}
+Requires:      libinput%{?_isa} >= %{libinput_version}
+%endif
 
 %description
 Clutter is an open source software library for creating fast,
@@ -85,13 +95,8 @@ the functionality of the installed clutter package.
 
 %prep
 %setup -q
-%patch7 -p1 -b .quadbuffer-stereo
-%patch8 -p1 -b .add-driver-selection-api
-%patch9 -p1 -b .video-memory-purge
-%patch10 -p1 -b .enable-threaded-swap-wait
 
 %build
-autoreconf
 %configure \
 	--enable-xinput \
         --enable-gdk-backend \
@@ -106,22 +111,20 @@ autoreconf
 make %{?_smp_mflags} V=1
 
 %install
-make install DESTDIR=%{buildroot} INSTALL='install -p'
+%make_install
 
 #Remove libtool archives.
 find %{buildroot} -name '*.la' -delete
 
 %find_lang clutter-1.0
 
-%check
-make check %{?_smp_mflags} V=1
-
 %post -p /sbin/ldconfig
 
 %postun -p /sbin/ldconfig
 
 %files -f clutter-1.0.lang
-%doc COPYING NEWS README
+%doc NEWS README
+%license COPYING
 %{_libdir}/*.so.0
 %{_libdir}/*.so.0.*
 %{_libdir}/girepository-1.0/*.typelib
@@ -134,7 +137,6 @@ make check %{?_smp_mflags} V=1
 
 %files doc
 %{_datadir}/gtk-doc/html/clutter
-%{_datadir}/gtk-doc/html/cally
 
 %if 0%{?with_tests}
 %files tests
@@ -143,6 +145,10 @@ make check %{?_smp_mflags} V=1
 %endif
 
 %changelog
+* Mon Feb 06 2017 Kalev Lember <klember@redhat.com> - 1.26.0-1
+- Update to 1.26.0
+- Resolves: #1386832
+
 * Thu Aug 11 2016 Rui Matos <rmatos@redhat.com> - 1.20.0-10
 - Add patches to make the backend driver selection explicit instead of
   changing the default to gl3
