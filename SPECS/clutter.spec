@@ -10,14 +10,17 @@
 
 Name:          clutter
 Version:       1.26.2
-Release:       6%{?dist}
+Release:       8%{?dist}
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 License:       LGPLv2+
 URL:           http://www.clutter-project.org/
 Source0:       https://download.gnome.org/sources/%{name}/1.26/%{name}-%{version}.tar.xz
 
+Patch0:        0001-conform-only-listen-to-after-paint-after-paint.patch
+
 BuildRequires: gettext
+BuildRequires: git
 BuildRequires: pkgconfig(atk)
 BuildRequires: pkgconfig(cairo-gobject) >= %{cairo_version}
 BuildRequires: pkgconfig(cogl-1.0) >= %{cogl_version}
@@ -84,7 +87,7 @@ the functionality of the installed clutter package.
 %endif
 
 %prep
-%setup -q
+%autosetup -S git
 
 %build
 %configure \
@@ -131,6 +134,13 @@ find %{buildroot} -name '*.la' -delete
 %endif
 
 %changelog
+* Wed Feb 19 2020 Tomas Pelka <tpelka@redhat.com> - 1.26.2-8
+- rebuild to get the new in 8.2.0
+- plus address #1785233
+
+* Mon Dec 17 2018 Ray Strode <rstrode@redhat.com> - 1.26.2-7
+- rebuild
+
 * Wed Apr 18 2018 Kalev Lember <klember@redhat.com> - 1.26.2-6
 - Remove wayland conditionals
 - Require mesa-dri-drivers (#1568881)
