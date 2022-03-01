@@ -10,7 +10,7 @@
 
 Name:          clutter
 Version:       1.26.4
-Release:       6%{?dist}
+Release:       7%{?dist}
 Summary:       Open Source software library for creating rich graphical user interfaces
 
 License:       LGPLv2+
@@ -89,11 +89,6 @@ the functionality of the installed clutter package.
 %autosetup -p1
 
 %build
-# gobject introspection does not work with LTO.  There is an effort to fix this
-# in the appropriate project upstreams, so hopefully LTO can be enabled someday
-# Disable LTO.
-%define _lto_cflags %{nil}
-
 %configure \
 	--enable-xinput \
         --enable-gdk-backend \
@@ -145,6 +140,10 @@ find %{buildroot} -name '*.la' -delete
 %endif
 
 %changelog
+* Fri Feb 04 2022 Tomas Popela <tpopela@redhat.com> - 1.26.4-7
+- Enable LTO
+  Resolves: rhbz#1986479
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.26.4-6
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
